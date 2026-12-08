@@ -1173,6 +1173,7 @@ async function seedDB() {
     console.log("\n✅ Seeding completed successfully!");
   } catch (error) {
     console.error("\n❌ An error occurred during the seeding process:", error);
+    process.exitCode = 1;
   } finally {
     if (mongoose.connection.readyState === 1) {
       await mongoose.connection.close();

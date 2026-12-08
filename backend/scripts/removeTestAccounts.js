@@ -5,9 +5,23 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const { User } = require("../models/schema");
 
+// Exactly the password accounts that seed.js creates. A pattern such as
+// "test_*" could also match a real person who registered.
+const SEEDED_NAMES = [
+  "test_president_gymkhana",
+  "test_gensec_cult",
+  "test_gensec_scitech",
+  "test_gensec_sports",
+  "test_gensec_acad",
+  "test_cultural_club",
+  "test_scitech_club",
+  "test_sports_club",
+  ...Array.from({ length: 10 }, (_, i) => `student${i + 1}`),
+];
+
 const SEEDED = {
   strategy: "local",
-  username: /^(test_.+|student([1-9]|10))@iitbhilai\.ac\.in$/i,
+  username: { $in: SEEDED_NAMES.map((n) => `${n}@iitbhilai.ac.in`) },
 };
 
 async function main() {
@@ -18,9 +32,9 @@ async function main() {
 
   if (process.argv.includes("--apply")) {
     const { deletedCount } = await User.deleteMany(SEEDED);
-    // Sign everyone out so no deleted account keeps a live session.
-    await mongoose.connection.collection("sessions").deleteMany({});
-    console.log(`Deleted ${deletedCount} account(s) and cleared sessions.`);
+    // Sessions of deleted accounts stop working on their own, because
+    // deserializeUser no longer finds the user.
+    console.log(`Deleted ${deletedCount} account(s).`);
   } else {
     console.log("Dry run. Re-run with --apply to delete them.");
   }

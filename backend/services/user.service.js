@@ -23,7 +23,7 @@ async function getUserPosition(userId) {
 function findApprover(role) {
   const useTestAccounts =
     process.env.ALLOW_TEST_APPROVERS === "true" &&
-    process.env.NODE_ENV !== "production";
+    process.env.NODE_ENV === "development";
 
   return User.findOne({
     role,
