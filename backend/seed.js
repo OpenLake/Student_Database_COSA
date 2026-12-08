@@ -556,7 +556,7 @@ const seedUsers = async () => {
   const units = await OrganizationalUnit.find({});
   const localAuthUsers = [];
   const googleAuthUsers = [];
-  const password = "password";
+  const password = process.env.SEED_PASSWORD;
 
   for (const unit of units) {
     let role;
@@ -1127,8 +1127,30 @@ const seedFeedbacks = async () => {
 /**
  * Main function to run the entire seeding process.
  */
+// This script DELETES every collection before inserting test data, so it
+// refuses to run against anything that looks like a real database.
+function assertSafeToSeed() {
+  const uri = process.env.MONGODB_URI || "";
+  const isLocal =
+    /^mongodb:\/\/(localhost|127\.0\.0\.1|mongo)(:\d+)?(\/|$)/.test(uri);
+
+  if (process.env.NODE_ENV === "production" || !isLocal) {
+    throw new Error(
+      "Refusing to seed: only a local, non-production database is allowed.",
+    );
+  }
+
+  if ((process.env.SEED_PASSWORD || "").length < 8) {
+    throw new Error(
+      "Set SEED_PASSWORD (at least 8 characters) before seeding.",
+    );
+  }
+}
+
 async function seedDB() {
   try {
+    assertSafeToSeed();
+
     console.log("Connecting to the database...");
     await mongoose.connect(process.env.MONGODB_URI, {
       useNewUrlParser: true,
@@ -1151,6 +1173,7 @@ async function seedDB() {
     console.log("\n✅ Seeding completed successfully!");
   } catch (error) {
     console.error("\n❌ An error occurred during the seeding process:", error);
+    process.exitCode = 1;
   } finally {
     if (mongoose.connection.readyState === 1) {
       await mongoose.connection.close();
