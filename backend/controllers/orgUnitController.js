@@ -11,6 +11,9 @@ const {
   User,
 } = require("../models/schema");
 
+// The only user fields other people may see through club data.
+const PUBLIC_USER_FIELDS = "_id username user_id personal_info.name";
+
 // GET club data
 exports.getClubData = async (req, res) => {
   try {
@@ -19,6 +22,17 @@ exports.getClubData = async (req, res) => {
     if (!email || email.trim() === "") {
       return res.status(400).json({
         error: "Missing email",
+      });
+    }
+
+    // A club coordinator may only open their own club.
+    if (
+      req.user.role === "CLUB_COORDINATOR" &&
+      email.trim().toLowerCase() !==
+        String(req.user.username || "").trim().toLowerCase()
+    ) {
+      return res.status(403).json({
+        error: "Forbidden: you can only view your own club",
       });
     }
 
@@ -35,17 +49,17 @@ exports.getClubData = async (req, res) => {
     const events = await Event.find({
       organizing_unit_id: unit._id,
     })
-      .populate("participants")
-      .populate("winners.user");
+      .populate("participants", PUBLIC_USER_FIELDS)
+      .populate("winners.user", PUBLIC_USER_FIELDS);
 
     const eventIds = events.map((e) => e._id);
 
     const achievements = await Achievement.find({
       event_id: { $in: eventIds },
     })
-      .populate("user_id")
+      .populate("user_id", PUBLIC_USER_FIELDS)
       .populate("event_id")
-      .populate("verified_by");
+      .populate("verified_by", PUBLIC_USER_FIELDS);
 
     const positions = await Position.find({
       unit_id: unit._id,
@@ -61,9 +75,10 @@ exports.getClubData = async (req, res) => {
           $in: positionIds,
         },
       })
-        .populate("user_id")
+        .populate("user_id", PUBLIC_USER_FIELDS)
         .populate(
-          "appointment_details.appointed_by"
+          "appointment_details.appointed_by",
+          PUBLIC_USER_FIELDS
         )
         .populate({
           path: "position_id",
@@ -76,8 +91,17 @@ exports.getClubData = async (req, res) => {
       target_type: "Club/Organization",
       target_id: unit._id,
     })
-      .populate("feedback_by")
-      .populate("resolved_by");
+      .populate("feedback_by", PUBLIC_USER_FIELDS)
+      .populate("resolved_by", PUBLIC_USER_FIELDS);
+
+    // Anonymous feedback must stay anonymous.
+    const safeFeedbacks = feedbacks.map((fb) => {
+      const obj = fb.toObject();
+      if (obj.is_anonymous) {
+        obj.feedback_by = null;
+      }
+      return obj;
+    });
 
     return res.json({
       unit,
@@ -85,7 +109,7 @@ exports.getClubData = async (req, res) => {
       positions,
       positionHolders,
       achievements,
-      feedbacks,
+      feedbacks: safeFeedbacks,
     });
   } catch (e) {
     console.error(e);

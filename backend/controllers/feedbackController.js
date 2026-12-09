@@ -321,6 +321,13 @@ exports.getUserFeedbacks = async (
 ) => {
   const userId = req.params.userId;
 
+  // People may only list the feedback they wrote themselves.
+  if (String(userId) !== String(req.user._id)) {
+    return res.status(403).json({
+      message: "Forbidden: you can only view your own feedback.",
+    });
+  }
+
   try {
     const userFeedbacks =
       await Feedback.find({

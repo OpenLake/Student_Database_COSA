@@ -6,6 +6,9 @@ const {
 } = require("../models/schema");
 const { ROLES } = require("../utils/roles");
 
+// The only user fields other people may see through events.
+const PUBLIC_USER_FIELDS = "_id username user_id personal_info.name";
+
 // fetch 4 most recently updated events
 exports.getLatestEvents = async (req, res) => {
     try{
@@ -50,7 +53,7 @@ exports.getUsers = async (req, res) => {
   try {
     const users = await User.find({
       role: "STUDENT",
-    });
+    }).select(PUBLIC_USER_FIELDS);
 
     res.json(users);
   } catch (err) {
@@ -546,11 +549,11 @@ exports.getEventsByRole = async (req, res) => {
 
     const events = await Event.find(query)
       .sort({ "schedule.start": 1 })
-      .populate("organizing_unit_id")
-      .populate("organizers")
-      .populate("participants")
-      .populate("winners.user")
-      .populate("room_requests.reviewed_by");
+      .populate("organizing_unit_id", "-budget_info")
+      .populate("organizers", PUBLIC_USER_FIELDS)
+      .populate("participants", PUBLIC_USER_FIELDS)
+      .populate("winners.user", PUBLIC_USER_FIELDS)
+      .populate("room_requests.reviewed_by", PUBLIC_USER_FIELDS);
 
     return res.status(200).json(events);
   } catch (error) {
