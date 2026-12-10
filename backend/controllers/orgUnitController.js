@@ -26,8 +26,9 @@ exports.getClubData = async (req, res) => {
     }
 
     // A club coordinator may only open their own club.
+    const isCoordinator = req.user.role === "CLUB_COORDINATOR";
     if (
-      req.user.role === "CLUB_COORDINATOR" &&
+      isCoordinator &&
       email.trim().toLowerCase() !==
         String(req.user.username || "").trim().toLowerCase()
     ) {
@@ -36,8 +37,13 @@ exports.getClubData = async (req, res) => {
       });
     }
 
+    // Coordinators are always looked up by their own login email, never by
+    // the text in the URL, so a differently-cased address cannot reach
+    // another club.
+    const lookupEmail = isCoordinator ? req.user.username : email;
+
     const unit = await OrganizationalUnit.findOne({
-      "contact_info.email": email,
+      "contact_info.email": lookupEmail,
     }).populate("parent_unit_id");
 
     if (!unit) {
