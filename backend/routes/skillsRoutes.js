@@ -3,6 +3,7 @@ const router = express.Router();
 
 const isAuthenticated = require("../middlewares/isAuthenticated");
 const authorizeRole = require("../middlewares/authorizeRole");
+const requireSelfOrAdmin = require("../middlewares/requireSelfOrAdmin");
 const { ROLE_GROUPS } = require("../utils/roles");
 const skillController = require(
   "../controllers/skillController"
@@ -53,7 +54,12 @@ router.post(
 router.get("/get-skills", isAuthenticated, skillController.getSkills);
 
 //get all user skills (endorsed + unendorsed)
-router.get("/user-skills/:userId", isAuthenticated, skillController.getUserSkills);
+router.get(
+  "/user-skills/:userId",
+  isAuthenticated,
+  requireSelfOrAdmin(),
+  skillController.getUserSkills,
+);
 
 //create a new skill
 router.post("/create-skill", isAuthenticated, skillController.createSkill);

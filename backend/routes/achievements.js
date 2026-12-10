@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const isAuthenticated = require("../middlewares/isAuthenticated");
 const authorizeRole = require("../middlewares/authorizeRole");
+const requireSelfOrAdmin = require("../middlewares/requireSelfOrAdmin");
 const { ROLE_GROUPS } = require("../utils/roles");
 const achievementController = require("../controllers/achievementController");
 
@@ -34,7 +35,12 @@ router.post("/add", isAuthenticated,
   achievementController.addAchievement
 );
 
-//get all user achievements (endorsed + unendorsed) (must be accessible by the user themselves and admins, so all users)
-router.get("/:userId", isAuthenticated, achievementController.getUserAchievements);
+//get all user achievements (endorsed + unendorsed) (only the user themselves or an admin)
+router.get(
+  "/:userId",
+  isAuthenticated,
+  requireSelfOrAdmin(),
+  achievementController.getUserAchievements,
+);
 
 module.exports = router;
