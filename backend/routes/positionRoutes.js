@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const isAuthenticated = require("../middlewares/isAuthenticated");
 const authorizeRole = require("../middlewares/authorizeRole");
+const requireSelfOrAdmin = require("../middlewares/requireSelfOrAdmin");
 const { ROLE_GROUPS } = require("../utils/roles");
 
 const positionController = require(
@@ -33,6 +34,11 @@ router.get(
   positionController.getAllPositionHolders
 );
 
-router.post("/:userId", isAuthenticated, positionController.getPositionHolderByUser);
+router.post(
+  "/:userId",
+  isAuthenticated,
+  requireSelfOrAdmin(),
+  positionController.getPositionHolderByUser,
+);
 
 module.exports = router;
