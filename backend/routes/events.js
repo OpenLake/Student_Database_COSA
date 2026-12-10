@@ -20,7 +20,12 @@ router.get("/events", eventsController.getAllEvents );
 
 router.get("/units", isAuthenticated, eventsController.getOrganizationalUnits);
 
-router.get("/users", isAuthenticated, eventsController.getUsers);
+router.get(
+  "/users",
+  isAuthenticated,
+  authorizeRole(ROLE_GROUPS.ADMIN),
+  eventsController.getUsers,
+);
 
 /**
  * NEW: Endpoint used by frontend to decide conditional rendering.

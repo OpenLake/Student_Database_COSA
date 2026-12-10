@@ -9,7 +9,12 @@ const orgUnitController = require(
   "../controllers/orgUnitController"
 );
 
-router.get("/clubData/:email", isAuthenticated, orgUnitController.getClubData);
+router.get(
+  "/clubData/:email",
+  isAuthenticated,
+  authorizeRole(ROLE_GROUPS.ADMIN),
+  orgUnitController.getClubData,
+);
 
 // Fetches all units, or filters by category if provided in the query.
 router.get("/organizational-units", isAuthenticated, orgUnitController.getOrganizationalUnits);
