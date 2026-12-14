@@ -191,6 +191,18 @@ async function editBatch(req, res) {
       });
     }
 
+    // Only a Draft, or a batch that an approver rejected, may be edited.
+    // Pending, approved (Active) and archived batches are locked.
+    const isEditable =
+      batch.lifecycleStatus === "Draft" ||
+      (batch.lifecycleStatus === "Submitted" &&
+        batch.approvalStatus === "Rejected");
+    if (!isEditable) {
+      return res.status(409).json({
+        message: "This batch can no longer be edited.",
+      });
+    }
+
     Object.assign(batch, validation.data);
 
     batch.lifecycleStatus = action;
@@ -307,6 +319,7 @@ async function deleteBatch(req, res) {
     const batch = await CertificateBatch.findOneAndDelete({
       _id: batchId,
       initiatedBy: id,
+      lifecycleStatus: { $ne: "Active" },
     });
     if (!batch) {
       return res
@@ -447,14 +460,42 @@ async function approverEditBatch(req, res) {
   }
 
   const { _id } = req.body;
-  const batch = await CertificateBatch.findById(_id);
-  if (!batch) {
-    return res.status(404).json({ message: "Batch not found" });
+  const idCheck = zodObjectId.safeParse(_id);
+  if (!idCheck.success) {
+    return res.status(400).json({ message: "Invalid batch ID" });
   }
-  batch.users = users;
-  await batch.save();
 
-  res.status(200).json({ message: "Batch updated successfully" });
+  try {
+    const batch = await CertificateBatch.findById(_id);
+    if (!batch) {
+      return res.status(404).json({ message: "Batch not found" });
+    }
+
+    // Only while the batch is waiting for approval, and only for the
+    // approver whose turn it currently is.
+    if (
+      batch.lifecycleStatus !== "Submitted" ||
+      batch.approvalStatus !== "Pending"
+    ) {
+      return res.status(409).json({
+        message: "This batch is not awaiting approval and cannot be edited.",
+      });
+    }
+
+    const expectedApproverId = batch.approverIds[batch.currentApprovalLevel];
+    if (!expectedApproverId || expectedApproverId.toString() !== id.toString()) {
+      return res.status(403).json({
+        message: "It is not your turn to act on this batch.",
+      });
+    }
+
+    batch.users = users;
+    await batch.save();
+
+    res.status(200).json({ message: "Batch updated successfully" });
+  } catch (err) {
+    res.status(500).json({ message: err.message || "Internal server error" });
+  }
 }
 
 /**
