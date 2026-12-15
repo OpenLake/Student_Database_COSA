@@ -141,6 +141,7 @@ export default function BatchesPage() {
   const openCreate = () => {
     setEditing(null);
     setViewingBatch(null);
+    setSelectedEvent(null);
     setForm({
       title: "", // batch.title
       eventId: "", // batch.eventId._id (if exists)
@@ -219,6 +220,7 @@ export default function BatchesPage() {
     setModalOpen(false);
     setViewingBatch(null);
     setEditing(null);
+    setSelectedEvent(null);
   }, []);
 
   // When user selects an event in the dropdown, populate Event Details from that event
@@ -312,6 +314,11 @@ export default function BatchesPage() {
           }
         }
 
+        // No response at all (e.g. network error): tell the user, keep the dialog open.
+        if (!response) {
+          fire("Failed to " + action);
+          return;
+        }
         // On failure the services return the server's error message as a string.
         if (typeof response === "string") {
           fire(response);
