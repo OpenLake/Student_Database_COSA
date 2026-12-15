@@ -159,7 +159,10 @@ export default function BatchesPage() {
   };
 
   const openEdit = useCallback((b) => {
-    if (b.lifecycleStatus !== "Draft") return;
+    const canEdit =
+      b.lifecycleStatus === "Draft" ||
+      (b.lifecycleStatus === "Submitted" && b.approvalStatus === "Rejected");
+    if (!canEdit) return;
     if (!b.eventId || !b.templateId) {
       fire("Batch data is incomplete");
       return;
