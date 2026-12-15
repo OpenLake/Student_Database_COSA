@@ -34,7 +34,7 @@ export async function createBatch(data) {
 export async function editBatch(data) {
   try {
     const res = await api.patch("/api/batches/edit-batch", data);
-    return res.data.message;
+    return { data: res.data.message, status: res.status };
   } catch (err) {
     console.error("Error while editing batch:", err);
     return err.response?.data.message;

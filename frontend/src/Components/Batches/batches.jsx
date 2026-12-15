@@ -312,7 +312,12 @@ export default function BatchesPage() {
           }
         }
 
-        if(response.status !== 200 && response.status !== 201) return ;
+        // On failure the services return the server's error message as a string.
+        if (typeof response === "string") {
+          fire(response);
+          return;
+        }
+        if (response?.status !== 200 && response?.status !== 201) return;
         closeModal();
         fire(response.data);
         const updated = await fetchBatches(isUserLoggedIn?._id);
