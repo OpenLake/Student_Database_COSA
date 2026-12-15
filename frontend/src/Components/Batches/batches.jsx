@@ -170,6 +170,10 @@ export default function BatchesPage() {
 
     setEditing(b);
     setViewingBatch(null);
+    // The student picker needs the event; use the full one from the events list.
+    setSelectedEvent(
+      events.find((ev) => ev._id === (b.eventId?._id || b.eventId)) || b.eventId,
+    );
     setForm({
       title: b.title,
       eventId: b.eventId?._id || "",
@@ -189,7 +193,7 @@ export default function BatchesPage() {
       students: b.users || [],
     });
     setModalOpen(true);
-  }, []);
+  }, [events]);
   const openView = useCallback((batch) => {
     setViewingBatch(batch);
     setEditing(null);

@@ -16,7 +16,15 @@ export default function StudentsPanel({
   const [loading, setLoading] = useState(false);
   const [localSelected, setLocalSelected] = useState(new Set());
   const [search, setSearch] = useState("");
-  const studentIds = useMemo(() => form.students || [], [form.students]);
+  // form.students can hold full user objects (when editing an existing batch)
+  // or plain ids (after picking in the panel). The loader needs ids only.
+  const studentIds = useMemo(
+    () =>
+      (form.students || [])
+        .map((s) => (typeof s === "string" ? s : s?._id))
+        .filter(Boolean),
+    [form.students],
+  );
   const count = studentIds?.length || 0;
   /* reset when panel closes */
   const closePanel = () => {
