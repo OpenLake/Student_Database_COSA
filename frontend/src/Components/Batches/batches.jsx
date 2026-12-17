@@ -319,6 +319,11 @@ export default function BatchesPage() {
           fire("Failed to " + action);
           return;
         }
+        // Validation errors come back as a list of messages.
+        if (Array.isArray(response)) {
+          fire(response.join(", "));
+          return;
+        }
         // On failure the services return the server's error message as a string.
         if (typeof response === "string") {
           fire(response);
