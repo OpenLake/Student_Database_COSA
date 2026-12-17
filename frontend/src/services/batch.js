@@ -34,7 +34,7 @@ export async function createBatch(data) {
 export async function editBatch(data) {
   try {
     const res = await api.patch("/api/batches/edit-batch", data);
-    return res.data.message;
+    return { data: res.data.message, status: res.status };
   } catch (err) {
     console.error("Error while editing batch:", err);
     return err.response?.data.message;
@@ -87,7 +87,7 @@ export async function archiveBatchApi(batchId) {
 
 export async function approveBatch(batch) {
   try {
-    const res = await api.get(`/api/batches/${batch?._id}/approve`);
+    const res = await api.patch(`/api/batches/${batch?._id}/approve`);
     console.log(res);
     return res.data.message;
   } catch (err) {
@@ -98,7 +98,7 @@ export async function approveBatch(batch) {
 
 export async function rejectBatch(batch) {
   try {
-    const res = await api.get(`/api/batches/${batch?._id}/reject`);
+    const res = await api.patch(`/api/batches/${batch?._id}/reject`);
     return res.data.message;
   } catch (err) {
     console.error("Error while rejecting batch: ", err);

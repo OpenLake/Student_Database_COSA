@@ -72,14 +72,14 @@ router.patch(
   archiveBatch,
 );
 
-router.get(
+router.patch(
   "/:batchId/approve",
   isAuthenticated,
   authorizeRole(ROLE_GROUPS.ADMIN),
   approveBatch,
 );
 
-router.get(
+router.patch(
   "/:batchId/reject",
   isAuthenticated,
   authorizeRole(ROLE_GROUPS.ADMIN),
