@@ -21,16 +21,21 @@ router.get("/", announcementController.getAnnouncements);
 router.get("/:id", announcementController.getAnnouncementById);
 
 // PUT /:id - update an announcement by id
+// Only admin roles, and only the author (checked in the controller), may edit.
 router.put(
   "/:id",
   isAuthenticated,
-  // allow authors, admins and gensec/president roles to update announcements
-  // authorizeRole(["admin", "gen_sec", "president", "gensec"]),
-  
+  authorizeRole(ROLE_GROUPS.ADMIN),
   announcementController.updateAnnouncement,
 );
 
 // DELETE /:id - delete an announcement by id
-router.delete("/:id", isAuthenticated, announcementController.deleteAnnouncement);
+// Only admin roles, and only the author (checked in the controller), may delete.
+router.delete(
+  "/:id",
+  isAuthenticated,
+  authorizeRole(ROLE_GROUPS.ADMIN),
+  announcementController.deleteAnnouncement,
+);
 
 module.exports = router;
