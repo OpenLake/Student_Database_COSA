@@ -2,9 +2,17 @@ const express = require("express");
 const router = express.Router();
 
 const isAuthenticated = require("../middlewares/isAuthenticated");
+const authorizeRole = require("../middlewares/authorizeRole");
+const { ROLE_GROUPS } = require("../utils/roles");
 const announcementController = require("../controllers/announcementController");
 
-router.post("/", isAuthenticated, announcementController.createAnnouncement);
+// Only admin roles may post announcements.
+router.post(
+  "/",
+  isAuthenticated,
+  authorizeRole(ROLE_GROUPS.ADMIN),
+  announcementController.createAnnouncement,
+);
 
 // GET / - list announcements with filtering, search, pagination and sorting
 router.get("/", announcementController.getAnnouncements);

@@ -118,7 +118,9 @@ const getAnnouncements = async (req, res) => {
     }
 
     if (search) {
-      const regex = new RegExp(search, "i");
+      // Treat the search text as plain text, not as a regular expression.
+      const text = String(search).trim().slice(0, 100);
+      const regex = new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 
       filter.$or = [
         { title: regex },
@@ -131,16 +133,18 @@ const getAnnouncements = async (req, res) => {
       1
     );
 
-    const limNum = Math.max(
-      parseInt(limit, 10) || 10,
-      1
+    const limNum = Math.min(
+      Math.max(parseInt(limit, 10) || 10, 1),
+      50
     );
 
     const sortDirection =
       sortOrder === "asc" ? 1 : -1;
 
+    const allowedSortFields = ["createdAt", "updatedAt", "title", "is_pinned"];
     const sort = {
-      [sortBy]: sortDirection,
+      [allowedSortFields.includes(sortBy) ? sortBy : "createdAt"]:
+        sortDirection,
     };
 
     const total =
