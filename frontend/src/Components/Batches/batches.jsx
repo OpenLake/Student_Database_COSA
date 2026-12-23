@@ -141,6 +141,7 @@ export default function BatchesPage() {
   const openCreate = () => {
     setEditing(null);
     setViewingBatch(null);
+    setSelectedEvent(null);
     setForm({
       title: "", // batch.title
       eventId: "", // batch.eventId._id (if exists)
@@ -159,7 +160,10 @@ export default function BatchesPage() {
   };
 
   const openEdit = useCallback((b) => {
-    if (b.lifecycleStatus !== "Draft") return;
+    const canEdit =
+      b.lifecycleStatus === "Draft" ||
+      (b.lifecycleStatus === "Submitted" && b.approvalStatus === "Rejected");
+    if (!canEdit) return;
     if (!b.eventId || !b.templateId) {
       fire("Batch data is incomplete");
       return;
@@ -167,6 +171,10 @@ export default function BatchesPage() {
 
     setEditing(b);
     setViewingBatch(null);
+    // The student picker needs the event; use the full one from the events list.
+    setSelectedEvent(
+      events.find((ev) => ev._id === (b.eventId?._id || b.eventId)) || b.eventId,
+    );
     setForm({
       title: b.title,
       eventId: b.eventId?._id || "",
@@ -186,7 +194,7 @@ export default function BatchesPage() {
       students: b.users || [],
     });
     setModalOpen(true);
-  }, []);
+  }, [events]);
   const openView = useCallback((batch) => {
     setViewingBatch(batch);
     setEditing(null);
@@ -212,6 +220,7 @@ export default function BatchesPage() {
     setModalOpen(false);
     setViewingBatch(null);
     setEditing(null);
+    setSelectedEvent(null);
   }, []);
 
   // When user selects an event in the dropdown, populate Event Details from that event
@@ -305,7 +314,22 @@ export default function BatchesPage() {
           }
         }
 
-        if(response.status !== 200 && response.status !== 201) return ;
+        // No response at all (e.g. network error): tell the user, keep the dialog open.
+        if (!response) {
+          fire("Failed to " + action);
+          return;
+        }
+        // Validation errors come back as a list of messages.
+        if (Array.isArray(response)) {
+          fire(response.join(", "));
+          return;
+        }
+        // On failure the services return the server's error message as a string.
+        if (typeof response === "string") {
+          fire(response);
+          return;
+        }
+        if (response?.status !== 200 && response?.status !== 201) return;
         closeModal();
         fire(response.data);
         const updated = await fetchBatches(isUserLoggedIn?._id);

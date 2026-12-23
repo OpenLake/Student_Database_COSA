@@ -2,6 +2,7 @@ const express = require("express");
 require("dotenv").config();
 // eslint-disable-next-line node/no-unpublished-require
 const cors = require("cors");
+const sameOriginOnly = require("./middlewares/sameOriginOnly");
 const routes_auth = require("./routes/auth");
 const routes_general = require("./routes/route");
 const session = require("express-session");
@@ -44,6 +45,7 @@ if (isHostedOverHttps) {
 }
 
 app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true }));
+app.use(sameOriginOnly);
 
 // Connect to MongoDB
 connectDB();

@@ -213,6 +213,9 @@ export function BatchCard({
           {batch.lifecycleStatus === "Submitted" && (
             <>
               <ActionBtn label="View" primary onClick={() => onView(batch)} />
+              {batch.approvalStatus === "Rejected" && (
+                <ActionBtn label="Edit" onClick={() => onEdit(batch)} />
+              )}
               <ActionBtn label="Duplicate" onClick={() => onDuplicate(batch)} />
               <ActionBtn label="Archive" onClick={() => onArchive(batch._id)} />
             </>
@@ -426,6 +429,12 @@ export function BatchList({
                           primary
                           onClick={() => onView(b)}
                         />
+                        {b.approvalStatus === "Rejected" && (
+                          <ActionBtnList
+                            icon={SquarePen}
+                            onClick={() => onEdit(b)}
+                          />
+                        )}
                         <ActionBtnList
                           icon={Archive}
                           onClick={() => onArchive(b._id)}
