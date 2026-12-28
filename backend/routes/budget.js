@@ -21,10 +21,12 @@ router.get(
   budgetController.getBudgetTransactions,
 );
 
+// Only the President and General Secretaries may give a unit money.
+// Club coordinators can still record spending and refunds for their own club.
 router.post(
   "/allocate",
   isAuthenticated,
-  authorizeRole(ROLE_GROUPS.ADMIN),
+  authorizeRole(ROLE_GROUPS.REVIEW_ROLES),
   budgetController.allocateBudget,
 );
 
